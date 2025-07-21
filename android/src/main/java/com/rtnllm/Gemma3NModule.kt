@@ -3,7 +3,6 @@ package com.rtnllm
 import android.content.res.AssetManager
 import com.facebook.react.bridge.*
 import com.google.mediapipe.tasks.genai.llminference.LlmInference
-import com.google.mediapipe.tasks.genai.llminference.LlmInferenceOptions
 import java.io.File
 import java.io.FileOutputStream
 
@@ -18,19 +17,14 @@ class Gemma3NModule(reactContext: ReactApplicationContext) :
   fun init(modelPath: String, promise: Promise) {
     Thread {
       try {
-        val outFile = File(reactApplicationContext.filesDir, "gemma3n-2b-it-int4.task")
+        val outFile = File(reactApplicationContext.filesDir, "gemma3n-e4b-it-int4.task")
         if (!outFile.exists()) {
           val asset = reactApplicationContext.assets.open(modelPath)
           FileOutputStream(outFile).use { asset.copyTo(it) }
         }
-
-        val opts = LlmInferenceOptions.builder()
+        val opts = LlmInference.LlmInferenceOptions.builder()
           .setModelPath(outFile.absolutePath)
           .setMaxTokens(1024)
-          .setTopK(40)
-          .setTemperature(0.7f)
-          .setEnableVisionModality(true)        // Gemma-3N = vision + GPU
-          .setPreferredBackend(LlmInferenceOptions.Backend.GPU)
           .build()
 
         llm = LlmInference.createFromOptions(reactApplicationContext, opts)
@@ -47,7 +41,8 @@ class Gemma3NModule(reactContext: ReactApplicationContext) :
       llm?.generateResponseAsync(
         prompt,
         /* resultListener = */ { partial, done ->
-          runOnUiThread { tokenHandler.invoke(partial, done) }
+        val activity = reactApplicationContext.currentActivity
+        activity?.runOnUiThread { tokenHandler.invoke(partial, done) }
         }
       )
     }.start()
