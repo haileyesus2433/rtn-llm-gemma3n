@@ -1,0 +1,13 @@
+apply plugin: 'com.android.library'
+apply plugin: 'com.facebook.react'
+
+android {
+  compileSdk 34
+  namespace "com.rtnllm"
+  defaultConfig {
+    minSdk 24
+  }
+  dependencies {
+    implementation 'com.google.mediapipe:tasks-genai:0.10.24'
+  }
+}
