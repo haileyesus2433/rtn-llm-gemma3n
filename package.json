@@ -1,0 +1,13 @@
+{
+  "name": "rtn-llm-gemma3n",
+  "version": "0.1.0",
+  "main": "js/NativeGemma3N",
+  "codegenConfig": {
+    "name": "RTNLLMGemma3NSpec",
+    "type": "modules",
+    "jsSrcsDir": "js",
+    "android": {
+      "javaPackageName": "com.rtnllm"
+    }
+  }
+}
